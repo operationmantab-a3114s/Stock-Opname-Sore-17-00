@@ -31,7 +31,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
   if (!isOpen) return null;
 
   const handleDownloadCSV = () => {
-    const csvContent = exportToCSV(currentDoc);
+    const csvContent = exportToCSV(currentDoc.categories, currentDoc);
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

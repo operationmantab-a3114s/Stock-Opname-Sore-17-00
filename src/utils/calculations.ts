@@ -356,47 +356,58 @@ export function generateWhatsAppMessage(
   return lines.join('\n');
 }
 
-export function exportToCSV(doc: StockOpnameDoc): string {
+export function exportToCSV(categories: Category[], doc: StockOpnameDoc): string {
+  const formattedDate = formatIndonesianDate(doc.date) || doc.date || '-';
+  const cutoffLabel = `Stok Jam ${doc.cutoffTime || '17:00'}`;
+  const summary = calculateSummaries(categories);
+
+  const lines: string[] = [
+    `"LAPORAN STOK OPNAME & PREPARE BAHAN BAKU H+1"`,
+    `"Tanggal:","${formattedDate.replace(/"/g, '""')}"`,
+    `"Jam Cutoff:","Jam ${(doc.cutoffTime || '17:00').replace(/"/g, '""')} WIB"`,
+    `"Outlet / Cabang:","${(doc.outlet || '-').replace(/"/g, '""')}"`,
+    `"PIC / Shift:","${(doc.picName || '-').replace(/"/g, '""')}"`,
+  ];
+
+  if (doc.notes?.trim()) {
+    lines.push(`"Catatan Khusus:","${doc.notes.trim().replace(/"/g, '""')}"`);
+  }
+
+  lines.push(''); // Baris pemisah
+
   const headers = [
     'Kategori',
     'Nama Item',
     'Satuan',
-    'Stok Jam 17:00',
+    cutoffLabel,
     'Kebutuhan Closing',
     'Estimasi Sisa',
     'Kebutuhan H+1',
     'Prepare H+1',
-    'Status',
   ];
 
-  const rows: string[][] = [headers];
+  lines.push(headers.map((h) => `"${h}"`).join(','));
 
-  doc.categories.forEach((cat) => {
+  categories.forEach((cat) => {
     cat.items.forEach((it) => {
       if (!it.name.trim()) return;
       const res = calculateItem(it);
-      let status = 'Belum Lengkap';
-      if (res.prep !== null) {
-        if (res.prep > 0) status = 'Perlu Prepare';
-        else status = 'Stok Cukup';
-      }
-      if (res.isDeficit) {
-        status += ' (Defisit Closing)';
-      }
-
-      rows.push([
+      const row = [
         `"${cat.name.replace(/"/g, '""')}"`,
         `"${it.name.replace(/"/g, '""')}"`,
-        `"${(it.unit || '').replace(/"/g, '""')}"`,
+        `"${(it.unit || 'pack').replace(/"/g, '""')}"`,
         it.stok !== '' ? String(it.stok) : '',
         it.closing !== '' ? String(it.closing) : '',
         res.sisa !== null ? String(res.sisa) : '',
         it.h1 !== '' ? String(it.h1) : '',
         res.prep !== null ? String(res.prep) : '',
-        `"${status}"`,
-      ]);
+      ];
+      lines.push(row.join(','));
     });
   });
 
-  return rows.map((r) => r.join(',')).join('\n');
+  lines.push(''); // Baris pemisah
+  lines.push(`"TOTAL PREPARE H+1","","","","","","",${summary.totalPrep}`);
+
+  return '\uFEFF' + lines.join('\r\n');
 }

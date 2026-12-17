@@ -11,6 +11,7 @@ import {
   calculateSummaries,
   generateSeedData,
   migrateDocUnitsAndItems,
+  exportToCSV,
   STORAGE_KEY,
   ARCHIVE_KEY,
   SETTINGS_KEY,
@@ -452,9 +453,9 @@ export default function App() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsPrintOpen(true)}
-              className="hover:underline text-neutral-600 dark:text-neutral-300"
+              className="hover:underline text-neutral-600 dark:text-neutral-300 cursor-pointer"
             >
-              Cetak Form
+              Download PDF
             </button>
             <span>·</span>
             <button

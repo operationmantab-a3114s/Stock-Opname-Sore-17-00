@@ -1,5 +1,5 @@
 import React from 'react';
-import { Send, RotateCcw, Printer, History, AlertTriangle, Sparkles, Filter, Search } from 'lucide-react';
+import { Send, RotateCcw, Printer, History, Sparkles, Search } from 'lucide-react';
 import { OverallSummary } from '../types/inventory';
 import { formatNum } from '../utils/calculations';
 
@@ -68,7 +68,7 @@ export const SummaryStickyBar: React.FC<SummaryStickyBarProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={onOpenWhatsApp}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 rounded-md shadow-sm transition-colors whitespace-nowrap"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-500 rounded-md shadow-sm transition-colors whitespace-nowrap cursor-pointer"
               title="Kirim atau salin laporan ke WhatsApp"
             >
               <Send className="w-3.5 h-3.5" />
@@ -77,12 +77,11 @@ export const SummaryStickyBar: React.FC<SummaryStickyBarProps> = ({
 
             <button
               onClick={onPrint}
-              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 border border-neutral-300 dark:border-neutral-700 rounded-md transition-colors whitespace-nowrap"
-              title="Cetak lembar checklist untuk tim dapur"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-neutral-800 dark:text-neutral-100 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 border border-neutral-300 dark:border-neutral-700 rounded-md shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+              title="Cetak atau simpan sebagai PDF"
             >
-              <Printer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Cetak Checklist</span>
-              <span className="sm:hidden">Cetak</span>
+              <Printer className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <span>Cetak / PDF</span>
             </button>
 
             <button

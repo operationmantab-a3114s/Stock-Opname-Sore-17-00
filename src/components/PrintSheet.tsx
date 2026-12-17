@@ -34,23 +34,47 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
 
     try {
       setIsExportingPDF(true);
+
+      // Render element to canvas
       const canvas = await html2canvas(element, {
         scale: 2,
         useCORS: true,
         logging: false,
+        backgroundColor: '#ffffff',
       });
 
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
-      const pdf = new jsPDF('p', 'mm', 'a4');
-      const pdfWidth = pdf.internal.pageSize.getWidth();
-      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+      });
 
-      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      
+      const imgWidth = pageWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft >= 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
       const cleanDate = doc.date ? doc.date.replace(/[^\w-]/g, '_') : 'Checklist';
       pdf.save(`Checklist_Prepare_${cleanDate}.pdf`);
     } catch (error) {
-      console.error('Failed to generate PDF', error);
-      alert('Gagal mengunduh PDF. Silakan gunakan tombol Cetak Sekarang / Print.');
+      console.error('PDF export error:', error);
+      // Fallback to browser print dialog which supports Save as PDF natively
+      window.print();
     } finally {
       setIsExportingPDF(false);
     }
@@ -125,7 +149,7 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
                   </p>
                 </div>
                 <div className="text-right text-xs">
-                  <div className="font-bold">{doc.outlet || 'Warung Soto & Sate'}</div>
+                  {doc.outlet && <div className="font-bold">{doc.outlet}</div>}
                   <div>Shift / Cutoff: Jam {doc.cutoffTime || '17:00'} WIB</div>
                 </div>
               </div>

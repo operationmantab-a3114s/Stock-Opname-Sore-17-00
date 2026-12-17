@@ -35,7 +35,6 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
     try {
       setIsExportingPDF(true);
 
-      // Render element to canvas
       const canvas = await html2canvas(element, {
         scale: 2,
         useCORS: true,
@@ -56,24 +55,21 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
       const imgWidth = pageWidth;
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
 
-      let heightLeft = imgHeight;
-      let position = 0;
-
-      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
-
-      while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
-        pdf.addPage();
-        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-        heightLeft -= pageHeight;
+      if (imgHeight <= pageHeight) {
+        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+      } else {
+        // If content is slightly longer, fit it to one page or scale down
+        const ratio = pageHeight / imgHeight;
+        const scaledWidth = imgWidth * ratio;
+        const scaledHeight = pageHeight;
+        const xOffset = (pageWidth - scaledWidth) / 2;
+        pdf.addImage(imgData, 'PNG', xOffset, 0, scaledWidth, scaledHeight);
       }
 
       const cleanDate = doc.date ? doc.date.replace(/[^\w-]/g, '_') : 'Checklist';
       pdf.save(`Checklist_Prepare_${cleanDate}.pdf`);
     } catch (error) {
       console.error('PDF export error:', error);
-      // Fallback to browser print dialog which supports Save as PDF natively
       window.print();
     } finally {
       setIsExportingPDF(false);

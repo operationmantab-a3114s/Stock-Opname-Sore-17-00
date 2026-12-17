@@ -19,13 +19,76 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
   const printRef = useRef<HTMLDivElement>(null);
   const [isExportingPDF, setIsExportingPDF] = useState(false);
 
+  // Auto trigger download PDF when modal opens
+  React.useEffect(() => {
+    if (isOpen && printRef.current) {
+      const timer = setTimeout(() => {
+        handleDownloadPDF();
+      }, 400);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const summary = calculateSummaries(doc.categories);
   const formattedDate = formatIndonesianDate(doc.date);
 
   const handleTriggerPrint = () => {
-    window.print();
+    const element = printRef.current;
+    if (!element) {
+      window.print();
+      return;
+    }
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      window.print();
+      return;
+    }
+    printWindow.document.write(`
+      <!doctype html>
+      <html>
+        <head>
+          <title>Lembar Kerja Prepare Bahan Baku H+1</title>
+          <style>
+            body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 20px; color: #000; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+            th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; font-size: 12px; }
+            th { background-color: #e5e5e5; }
+            .text-right { text-align: right; }
+            .text-center { text-align: center; }
+            .font-bold { font-weight: bold; }
+            .uppercase { text-transform: uppercase; }
+            .border-b-2 { border-bottom: 2px solid #000; }
+            .pb-3 { padding-bottom: 12px; }
+            .mb-4 { margin-bottom: 16px; }
+            .flex { display: flex; }
+            .justify-between { justify-content: space-between; }
+            .items-start { align-items: flex-start; }
+            .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+            .grid-cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+            .mt-3 { margin-top: 12px; }
+            .pt-2 { padding-top: 8px; }
+            .border-t { border-top: 1px solid #999; }
+            .text-xs { font-size: 11px; }
+            .text-neutral-500 { color: #666; }
+            .p-2 { padding: 8px; }
+            .bg-neutral-50 { background-color: #f9f9f9; }
+            .border { border: 1px solid #ccc; }
+            .rounded { border-radius: 4px; }
+          </style>
+        </head>
+        <body>
+          ${element.innerHTML}
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+      printWindow.close();
+    }, 250);
   };
 
   const handleDownloadPDF = async () => {

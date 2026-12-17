@@ -1,5 +1,5 @@
-import React from 'react';
-import { X, Calendar, Trash2, ArrowRightCircle, RefreshCcw, FileSpreadsheet, Archive } from 'lucide-react';
+import React, { useState } from 'react';
+import { X, Calendar, Trash2, ArrowRightCircle, RefreshCcw, FileSpreadsheet, Archive, Lock } from 'lucide-react';
 import { SavedReportArchive, StockOpnameDoc } from '../types/inventory';
 import { exportToCSV, formatIndonesianDate, formatNum } from '../utils/calculations';
 
@@ -24,6 +24,10 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
   onResetToDefault,
   onShowToast,
 }) => {
+  const [targetDeleteArchive, setTargetDeleteArchive] = useState<SavedReportArchive | null>(null);
+  const [passwordInput, setPasswordInput] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+
   if (!isOpen) return null;
 
   const handleDownloadCSV = () => {
@@ -37,6 +41,22 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
     link.click();
     document.body.removeChild(link);
     onShowToast('File CSV berhasil diunduh!');
+  };
+
+  const handleConfirmDelete = () => {
+    if (passwordInput.trim().toLowerCase() !== 'deleted') {
+      setPasswordError('Sandi salah! Sandinya adalah "deleted".');
+      return;
+    }
+
+    if (targetDeleteArchive) {
+      onDeleteArchive(targetDeleteArchive.id);
+      onShowToast(`Arsip ${targetDeleteArchive.date} berhasil dihapus.`);
+    }
+
+    setTargetDeleteArchive(null);
+    setPasswordInput('');
+    setPasswordError('');
   };
 
   return (
@@ -158,9 +178,13 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
 
                         <button
                           type="button"
-                          onClick={() => onDeleteArchive(arc.id)}
+                          onClick={() => {
+                            setTargetDeleteArchive(arc);
+                            setPasswordInput('');
+                            setPasswordError('');
+                          }}
                           className="p-2 text-neutral-500 hover:text-red-600 dark:text-neutral-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-md transition-colors cursor-pointer"
-                          title="Hapus rekaman ini"
+                          title="Hapus rekaman ini (membutuhkan sandi)"
                           aria-label="Hapus rekaman ini"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -209,6 +233,76 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Password Confirmation Modal */}
+      {targetDeleteArchive && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="relative w-full max-w-sm bg-white dark:bg-neutral-900 rounded-xl shadow-2xl border border-neutral-300 dark:border-neutral-700 p-5 space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-red-100 dark:bg-red-950/80 rounded-lg text-red-600 dark:text-red-400">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <h4 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                  Konfirmasi Sandi Hapus
+                </h4>
+                <p className="text-[11px] text-neutral-500">
+                  Arsip: {formatIndonesianDate(targetDeleteArchive.date) || targetDeleteArchive.date}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">
+                Masukkan kata sandi untuk menghapus:
+              </label>
+              <input
+                type="password"
+                value={passwordInput}
+                onChange={(e) => {
+                  setPasswordInput(e.target.value);
+                  setPasswordError('');
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleConfirmDelete();
+                  }
+                }}
+                placeholder="Ketik kata sandi..."
+                autoFocus
+                className="w-full h-9 px-3 text-xs bg-neutral-50 dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-md text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-red-600"
+              />
+              {passwordError && (
+                <p className="text-[11px] font-semibold text-red-600 dark:text-red-400">
+                  {passwordError}
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-neutral-200 dark:border-neutral-800">
+              <button
+                type="button"
+                onClick={() => {
+                  setTargetDeleteArchive(null);
+                  setPasswordInput('');
+                  setPasswordError('');
+                }}
+                className="px-3 py-1.5 text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white cursor-pointer"
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                className="px-3.5 py-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-md shadow-xs transition-colors cursor-pointer"
+              >
+                Hapus Arsip
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

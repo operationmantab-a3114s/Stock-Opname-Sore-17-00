@@ -368,18 +368,26 @@ export default function App() {
             </div>
           </div>
         ) : (
-          displayCategories.map((cat) => (
-            <CategorySection
-              key={cat.id}
-              category={cat}
-              cutoffTime={doc.cutoffTime}
-              onUpdateCategoryName={(newName) => handleUpdateCategoryName(cat.id, newName)}
-              onDeleteCategory={() => handleDeleteCategory(cat.id)}
-              onAddItem={(item) => handleAddItem(cat.id, item)}
-              onUpdateItem={(itemId, updated) => handleUpdateItem(cat.id, itemId, updated)}
-              onDeleteItem={(itemId) => handleDeleteItem(cat.id, itemId)}
-            />
-          ))
+          (() => {
+            let runningRowOffset = 0;
+            return displayCategories.map((cat) => {
+              const currentOffset = runningRowOffset;
+              runningRowOffset += cat.items.length;
+              return (
+                <CategorySection
+                  key={cat.id}
+                  category={cat}
+                  cutoffTime={doc.cutoffTime}
+                  rowOffset={currentOffset}
+                  onUpdateCategoryName={(newName) => handleUpdateCategoryName(cat.id, newName)}
+                  onDeleteCategory={() => handleDeleteCategory(cat.id)}
+                  onAddItem={(item) => handleAddItem(cat.id, item)}
+                  onUpdateItem={(itemId, updated) => handleUpdateItem(cat.id, itemId, updated)}
+                  onDeleteItem={(itemId) => handleDeleteItem(cat.id, itemId)}
+                />
+              );
+            });
+          })()
         )}
 
         {/* Add New Category Button */}

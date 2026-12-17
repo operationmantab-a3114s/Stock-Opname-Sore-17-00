@@ -7,6 +7,7 @@ import { calculateSummaries, formatNum, uid } from '../utils/calculations';
 interface CategorySectionProps {
   category: Category;
   cutoffTime: string;
+  rowOffset: number;
   onUpdateCategoryName: (newName: string) => void;
   onDeleteCategory: () => void;
   onAddItem: (item: InventoryItem) => void;
@@ -17,6 +18,7 @@ interface CategorySectionProps {
 export const CategorySection: React.FC<CategorySectionProps> = ({
   category,
   cutoffTime,
+  rowOffset,
   onUpdateCategoryName,
   onDeleteCategory,
   onAddItem,
@@ -198,11 +200,12 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
             </div>
           ) : (
             <div>
-              {category.items.map((item) => (
+              {category.items.map((item, idx) => (
                 <SpreadsheetRow
                   key={item.id}
                   item={item}
                   cutoffTime={cutoffTime}
+                  rowIndex={rowOffset + idx}
                   onUpdate={(updated) => onUpdateItem(item.id, updated)}
                   onDelete={() => onDeleteItem(item.id)}
                 />

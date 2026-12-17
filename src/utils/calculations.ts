@@ -119,7 +119,7 @@ export function generateSeedData(): StockOpnameDoc {
     outlet: 'Cabang Solo - Slamet Riyadi',
     picName: 'Budi Santoso (Head Kitchen)',
     cutoffTime: '17:00',
-    notes: 'Pastikan sate sudah dimarinasi sebelum jam 21:00 dan kaldu soto disaring.',
+    notes: 'Pastikan sate dan snack yg perlu thawing sdh di lakukan',
     lastSaved: new Date().toISOString(),
     categories: [
       {
@@ -265,8 +265,14 @@ export function migrateDocUnitsAndItems(doc: StockOpnameDoc): StockOpnameDoc {
     };
   });
 
+  let notes = doc.notes;
+  if (!notes || notes.toLowerCase().includes('dimarinasi')) {
+    notes = 'Pastikan sate dan snack yg perlu thawing sdh di lakukan';
+  }
+
   return {
     ...doc,
+    notes,
     categories: updatedCategories,
   };
 }

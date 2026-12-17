@@ -1,0 +1,6 @@
+{
+  "name": "Stok Opname & Prepare H+1",
+  "description": "Lembar stok opname harian dan kalkulator otomatis prepare bahan baku H+1 untuk dapur kuliner, soto, sate, dan restoran.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

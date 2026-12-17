@@ -492,6 +492,7 @@ export default function App() {
         isOpen={isPrintOpen}
         onClose={() => setIsPrintOpen(false)}
         doc={doc}
+        onShowToast={(msg) => showToast(msg)}
       />
 
       {/* 6. Toast Notification */}

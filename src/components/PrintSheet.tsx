@@ -1,142 +1,376 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { X, Printer, CheckSquare, Download, Loader2 } from 'lucide-react';
-import html2canvas from 'html2canvas';
-import { jsPDF } from 'jspdf';
 import { StockOpnameDoc } from '../types/inventory';
 import { calculateItem, calculateSummaries, formatIndonesianDate, formatNum } from '../utils/calculations';
+import { downloadChecklistPDF } from '../utils/pdfExport';
 
 interface PrintSheetProps {
   isOpen: boolean;
   onClose: () => void;
   doc: StockOpnameDoc;
+  onShowToast?: (message: string) => void;
 }
+
+const escapeHtml = (value: string): string =>
+  value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
 export const PrintSheet: React.FC<PrintSheetProps> = ({
   isOpen,
   onClose,
   doc,
+  onShowToast,
 }) => {
-  const printRef = useRef<HTMLDivElement>(null);
   const [isExportingPDF, setIsExportingPDF] = useState(false);
+  const autoDownloadedRef = useRef(false);
 
-  // Auto trigger download PDF when modal opens
-  React.useEffect(() => {
-    if (isOpen && printRef.current) {
-      const timer = setTimeout(() => {
-        handleDownloadPDF();
-      }, 400);
-      return () => clearTimeout(timer);
+  const handleDownloadPDF = () => {
+    try {
+      setIsExportingPDF(true);
+      const filename = downloadChecklistPDF(doc);
+      onShowToast?.(`PDF "${filename}" berhasil didownload!`);
+    } catch (error) {
+      console.error('PDF export error:', error);
+      onShowToast?.('Gagal mengekspor PDF. Silakan coba lagi.');
+    } finally {
+      setIsExportingPDF(false);
+    }
+  };
+
+  // Auto trigger direct vector PDF download when modal opens
+  useEffect(() => {
+    if (isOpen) {
+      if (!autoDownloadedRef.current) {
+        autoDownloadedRef.current = true;
+        const timer = setTimeout(() => {
+          handleDownloadPDF();
+        }, 180);
+        return () => clearTimeout(timer);
+      }
+    } else {
+      autoDownloadedRef.current = false;
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
   const summary = calculateSummaries(doc.categories);
-  const formattedDate = formatIndonesianDate(doc.date);
+  const formattedDate = formatIndonesianDate(doc.date) || doc.date || '-';
 
   const handleTriggerPrint = () => {
-    const element = printRef.current;
-    if (!element) {
-      window.print();
-      return;
-    }
-    const printWindow = window.open('', '_blank');
-    if (!printWindow) {
-      window.print();
-      return;
-    }
-    printWindow.document.write(`
+    const rowsHtml = doc.categories
+      .map((cat) => {
+        const itemRows = cat.items
+          .map((it) => {
+            const res = calculateItem(it);
+            const needsPrep = res.prep !== null && res.prep > 0;
+            const prepStr = res.prep !== null ? `${formatNum(res.prep)} ${escapeHtml(it.unit)}` : '-';
+            const sisaStr =
+              res.sisa !== null
+                ? res.sisa < 0
+                  ? `Defisit ${-res.sisa}`
+                  : formatNum(res.sisa)
+                : '-';
+            const h1Str = it.h1 !== '' ? escapeHtml(String(it.h1)) : '-';
+
+            return `
+              <tr class="${needsPrep ? 'row-active' : 'row-muted'}">
+                <td class="col-cek"><span class="checkbox-box"></span></td>
+                <td class="col-name">${escapeHtml(it.name)} <span class="unit">(${escapeHtml(it.unit)})</span></td>
+                <td class="col-num bold">${prepStr}</td>
+                <td class="col-num">${escapeHtml(sisaStr)}</td>
+                <td class="col-num">${h1Str}</td>
+                <td class="col-paraf"></td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        return `
+          <tr class="cat-row">
+            <td colspan="6">${escapeHtml(cat.name)}</td>
+          </tr>
+          ${itemRows}
+        `;
+      })
+      .join('');
+
+    const htmlContent = `
       <!doctype html>
-      <html>
+      <html lang="id">
         <head>
+          <meta charset="utf-8" />
           <title>Lembar Kerja Prepare Bahan Baku H+1</title>
           <style>
-            body { font-family: 'Plus Jakarta Sans', sans-serif; padding: 20px; color: #000; }
-            table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-            th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; font-size: 12px; }
-            th { background-color: #e5e5e5; }
-            .text-right { text-align: right; }
-            .text-center { text-align: center; }
-            .font-bold { font-weight: bold; }
-            .uppercase { text-transform: uppercase; }
-            .border-b-2 { border-bottom: 2px solid #000; }
-            .pb-3 { padding-bottom: 12px; }
-            .mb-4 { margin-bottom: 16px; }
-            .flex { display: flex; }
-            .justify-between { justify-content: space-between; }
-            .items-start { align-items: flex-start; }
-            .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-            .grid-cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
-            .mt-3 { margin-top: 12px; }
-            .pt-2 { padding-top: 8px; }
-            .border-t { border-top: 1px solid #999; }
-            .text-xs { font-size: 11px; }
-            .text-neutral-500 { color: #666; }
-            .p-2 { padding: 8px; }
-            .bg-neutral-50 { background-color: #f9f9f9; }
-            .border { border: 1px solid #ccc; }
-            .rounded { border-radius: 4px; }
+            @page {
+              size: A4 portrait;
+              margin: 12mm;
+            }
+            * {
+              box-sizing: border-box;
+              -webkit-print-color-adjust: exact !important;
+              print-color-adjust: exact !important;
+            }
+            body {
+              margin: 0;
+              padding: 0;
+              font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+              font-size: 11px;
+              line-height: 1.4;
+              color: #000000;
+              background: #ffffff;
+            }
+            .header-wrap {
+              border-bottom: 2px solid #000000;
+              padding-bottom: 10px;
+              margin-bottom: 14px;
+            }
+            .header-top {
+              display: flex;
+              justify-content: space-between;
+              align-items: flex-start;
+              gap: 16px;
+            }
+            .title {
+              margin: 0;
+              font-size: 18px;
+              font-weight: 800;
+              text-transform: uppercase;
+              letter-spacing: -0.02em;
+              color: #000000;
+            }
+            .subtitle {
+              margin: 2px 0 0 0;
+              font-size: 11px;
+              color: #525252;
+              font-weight: 500;
+            }
+            .header-right {
+              text-align: right;
+              font-size: 11px;
+              white-space: nowrap;
+            }
+            .header-right .outlet {
+              font-weight: 700;
+            }
+            .meta-grid {
+              display: grid;
+              grid-template-columns: repeat(3, minmax(0, 1fr));
+              gap: 8px;
+              margin-top: 10px;
+              padding-top: 8px;
+              border-top: 1px solid #d4d4d4;
+              font-size: 11px;
+            }
+            .meta-label {
+              color: #737373;
+            }
+            .meta-val {
+              font-weight: 700;
+              color: #000000;
+            }
+            .meta-right {
+              text-align: right;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-bottom: 14px;
+              border: 1px solid #000000;
+            }
+            th, td {
+              border: 1px solid #000000;
+              padding: 5px 7px;
+              vertical-align: middle;
+            }
+            thead th {
+              background-color: #e5e5e5;
+              font-weight: 700;
+              color: #000000;
+              text-align: left;
+            }
+            th.col-cek, td.col-cek {
+              width: 34px;
+              text-align: center;
+            }
+            th.col-num, td.col-num {
+              text-align: right;
+              font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+              white-space: nowrap;
+            }
+            th.col-prep { width: 88px; }
+            th.col-sisa { width: 68px; }
+            th.col-h1 { width: 68px; }
+            th.col-paraf, td.col-paraf {
+              width: 78px;
+              text-align: center;
+            }
+            .cat-row td {
+              background-color: #f5f5f5;
+              font-weight: 700;
+              text-transform: uppercase;
+              font-size: 10.5px;
+              color: #000000;
+            }
+            .row-active td {
+              font-weight: 600;
+              color: #000000;
+            }
+            .row-muted td {
+              color: #737373;
+            }
+            .unit {
+              font-size: 10px;
+              font-weight: 400;
+              color: #737373;
+            }
+            .bold {
+              font-weight: 700;
+            }
+            .checkbox-box {
+              display: inline-block;
+              width: 14px;
+              height: 14px;
+              border: 1px solid #000000;
+              border-radius: 2px;
+              vertical-align: middle;
+            }
+            .notes-box {
+              margin-bottom: 14px;
+              padding: 7px 9px;
+              border: 1px solid #d4d4d4;
+              border-radius: 4px;
+              background-color: #fafafa;
+              font-size: 11px;
+            }
+            .signatures {
+              display: grid;
+              grid-template-columns: repeat(2, minmax(0, 1fr));
+              gap: 32px;
+              padding-top: 12px;
+              border-top: 1px solid #a3a3a3;
+              text-align: center;
+              font-size: 11px;
+              page-break-inside: avoid;
+            }
+            .sig-label {
+              margin: 0 0 46px 0;
+              color: #525252;
+            }
+            .sig-line {
+              border-bottom: 1px solid #000000;
+              width: 140px;
+              margin: 0 auto;
+            }
+            .sig-name {
+              margin: 4px 0 0 0;
+              font-weight: 600;
+            }
           </style>
         </head>
         <body>
-          ${element.innerHTML}
+          <div class="header-wrap">
+            <div class="header-top">
+              <div>
+                <h1 class="title">Lembar Kerja Prepare Bahan Baku H+1</h1>
+                <p class="subtitle">Panduan Produksi &amp; Persiapan Dapur</p>
+              </div>
+              <div class="header-right">
+                ${doc.outlet ? `<div class="outlet">${escapeHtml(doc.outlet)}</div>` : ''}
+                <div>Shift / Cutoff: Jam ${escapeHtml(doc.cutoffTime || '17:00')} WIB</div>
+              </div>
+            </div>
+            <div class="meta-grid">
+              <div>
+                <span class="meta-label">Tanggal Target:</span>
+                <span class="meta-val">${escapeHtml(formattedDate)}</span>
+              </div>
+              <div>
+                <span class="meta-label">PIC / Shift:</span>
+                <span class="meta-val">${escapeHtml(doc.picName || '-')}</span>
+              </div>
+              <div class="meta-right">
+                <span class="meta-label">Total Prepare:</span>
+                <span class="meta-val">${escapeHtml(formatNum(summary.totalPrep))} Qty</span> (${summary.itemsNeedingPrep} item)
+              </div>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th class="col-cek">Cek</th>
+                <th>Kategori &amp; Nama Item</th>
+                <th class="col-num col-prep">Target<br/>Prepare</th>
+                <th class="col-num col-sisa">Sisa Stok</th>
+                <th class="col-num col-h1">Kebutuhan</th>
+                <th class="col-paraf">Paraf Cook</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+
+          ${
+            doc.notes?.trim()
+              ? `<div class="notes-box"><span class="bold">Catatan Produksi:</span> ${escapeHtml(doc.notes.trim())}</div>`
+              : ''
+          }
+
+          <div class="signatures">
+            <div>
+              <p class="sig-label">Disiapkan Oleh (Tim Cook/Shift):</p>
+              <div class="sig-line"></div>
+              <p class="sig-name">${escapeHtml(doc.picName || '(..........................)')}</p>
+            </div>
+            <div>
+              <p class="sig-label">Diverifikasi Oleh (Head Kitchen/Manager):</p>
+              <div class="sig-line"></div>
+              <p class="sig-name">(..........................)</p>
+            </div>
+          </div>
         </body>
       </html>
-    `);
-    printWindow.document.close();
-    printWindow.focus();
-    setTimeout(() => {
-      printWindow.print();
-      printWindow.close();
-    }, 250);
-  };
+    `;
 
-  const handleDownloadPDF = async () => {
-    const element = printRef.current;
-    if (!element) return;
+    // Use a hidden iframe to print reliably with exact inline CSS
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
 
-    try {
-      setIsExportingPDF(true);
-
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        logging: false,
-        backgroundColor: '#ffffff',
-      });
-
-      const imgData = canvas.toDataURL('image/png');
-      const pdf = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4',
-      });
-
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      
-      const imgWidth = pageWidth;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-      if (imgHeight <= pageHeight) {
-        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-      } else {
-        // If content is slightly longer, fit it to one page or scale down
-        const ratio = pageHeight / imgHeight;
-        const scaledWidth = imgWidth * ratio;
-        const scaledHeight = pageHeight;
-        const xOffset = (pageWidth - scaledWidth) / 2;
-        pdf.addImage(imgData, 'PNG', xOffset, 0, scaledWidth, scaledHeight);
-      }
-
-      const cleanDate = doc.date ? doc.date.replace(/[^\w-]/g, '_') : 'Checklist';
-      pdf.save(`Checklist_Prepare_${cleanDate}.pdf`);
-    } catch (error) {
-      console.error('PDF export error:', error);
-      window.print();
-    } finally {
-      setIsExportingPDF(false);
+    const frameDoc = iframe.contentWindow?.document;
+    if (!frameDoc || !iframe.contentWindow) {
+      document.body.removeChild(iframe);
+      onShowToast?.('Tidak dapat membuka dialog cetak.');
+      return;
     }
+
+    frameDoc.open();
+    frameDoc.write(htmlContent);
+    frameDoc.close();
+
+    setTimeout(() => {
+      try {
+        iframe.contentWindow?.focus();
+        iframe.contentWindow?.print();
+      } finally {
+        setTimeout(() => {
+          if (iframe.parentNode) {
+            iframe.parentNode.removeChild(iframe);
+          }
+        }, 1000);
+      }
+    }, 250);
   };
 
   return (
@@ -192,10 +426,7 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
 
         {/* Printable Paper Canvas Preview */}
         <div className="p-8 overflow-y-auto flex-1 bg-neutral-100 dark:bg-neutral-950">
-          <div
-            ref={printRef}
-            className="max-w-[210mm] mx-auto bg-white text-black p-8 shadow-md rounded-xs border border-neutral-300 print-page text-[12px] leading-normal font-sans"
-          >
+          <div className="max-w-[210mm] mx-auto bg-white text-black p-8 shadow-md rounded-xs border border-neutral-300 print-page text-[12px] leading-normal font-sans">
             {/* Header Document */}
             <div className="border-b-2 border-black pb-3 mb-4">
               <div className="flex justify-between items-start">
@@ -217,7 +448,7 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
               <div className="grid grid-cols-3 gap-2 mt-3 pt-2 border-t border-neutral-300 text-xs">
                 <div>
                   <span className="text-neutral-500">Tanggal Target:</span>{' '}
-                  <span className="font-bold">{formattedDate || doc.date || '-'}</span>
+                  <span className="font-bold">{formattedDate}</span>
                 </div>
                 <div>
                   <span className="text-neutral-500">PIC / Shift:</span>{' '}

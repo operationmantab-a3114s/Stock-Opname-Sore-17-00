@@ -1,5 +1,7 @@
-import React from 'react';
-import { X, Printer, CheckSquare } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { X, Printer, CheckSquare, Download, Loader2 } from 'lucide-react';
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
 import { StockOpnameDoc } from '../types/inventory';
 import { calculateItem, calculateSummaries, formatIndonesianDate, formatNum } from '../utils/calculations';
 
@@ -14,6 +16,9 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
   onClose,
   doc,
 }) => {
+  const printRef = useRef<HTMLDivElement>(null);
+  const [isExportingPDF, setIsExportingPDF] = useState(false);
+
   if (!isOpen) return null;
 
   const summary = calculateSummaries(doc.categories);
@@ -21,6 +26,34 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
 
   const handleTriggerPrint = () => {
     window.print();
+  };
+
+  const handleDownloadPDF = async () => {
+    const element = printRef.current;
+    if (!element) return;
+
+    try {
+      setIsExportingPDF(true);
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+      const cleanDate = doc.date ? doc.date.replace(/[^\w-]/g, '_') : 'Checklist';
+      pdf.save(`Checklist_Prepare_${cleanDate}.pdf`);
+    } catch (error) {
+      console.error('Failed to generate PDF', error);
+      alert('Gagal mengunduh PDF. Silakan gunakan tombol Cetak Sekarang / Print.');
+    } finally {
+      setIsExportingPDF(false);
+    }
   };
 
   return (
@@ -31,22 +64,43 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
           <div className="flex items-center gap-2">
             <CheckSquare className="w-5 h-5 text-neutral-700 dark:text-neutral-300" />
             <span className="font-bold text-sm text-neutral-900 dark:text-neutral-100">
-              Pratinjau Lembar Checklist Dapur (Siap Cetak / Print)
+              Pratinjau Lembar Checklist Dapur (PDF &amp; Cetak)
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <button
-              onClick={handleTriggerPrint}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 rounded-md transition-colors"
+              type="button"
+              onClick={handleDownloadPDF}
+              disabled={isExportingPDF}
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-md shadow-sm transition-colors cursor-pointer"
             >
-              <Printer className="w-4 h-4" />
-              <span>Cetak Sekarang (Ctrl+P)</span>
+              {isExportingPDF ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Memproses PDF...</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-4 h-4" />
+                  <span>Download PDF</span>
+                </>
+              )}
             </button>
 
             <button
+              type="button"
+              onClick={handleTriggerPrint}
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-neutral-700 bg-white hover:bg-neutral-50 border border-neutral-300 rounded-md transition-colors cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Cetak</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 rounded-md"
+              className="p-1.5 text-neutral-400 hover:text-neutral-700 rounded-md cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -55,7 +109,10 @@ export const PrintSheet: React.FC<PrintSheetProps> = ({
 
         {/* Printable Paper Canvas Preview */}
         <div className="p-8 overflow-y-auto flex-1 bg-neutral-100 dark:bg-neutral-950">
-          <div className="max-w-[210mm] mx-auto bg-white text-black p-8 shadow-md rounded-xs border border-neutral-300 print-page text-[12px] leading-normal font-sans">
+          <div
+            ref={printRef}
+            className="max-w-[210mm] mx-auto bg-white text-black p-8 shadow-md rounded-xs border border-neutral-300 print-page text-[12px] leading-normal font-sans"
+          >
             {/* Header Document */}
             <div className="border-b-2 border-black pb-3 mb-4">
               <div className="flex justify-between items-start">

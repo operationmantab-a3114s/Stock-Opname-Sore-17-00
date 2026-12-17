@@ -7,8 +7,8 @@ interface SummaryStickyBarProps {
   summary: OverallSummary;
   searchQuery: string;
   onSearchChange: (q: string) => void;
-  activeFilter: 'all' | 'prepOnly' | 'deficitOnly';
-  onFilterChange: (f: 'all' | 'prepOnly' | 'deficitOnly') => void;
+  activeFilter: 'all' | 'prepOnly';
+  onFilterChange: (f: 'all' | 'prepOnly') => void;
   onOpenWhatsApp: () => void;
   onResetNumbers: () => void;
   onPrint: () => void;
@@ -62,14 +62,6 @@ export const SummaryStickyBar: React.FC<SummaryStickyBarProps> = ({
                 </div>
               ))}
             </div>
-
-            {/* Deficit warning tag if any */}
-            {summary.totalDeficitItems > 0 && (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-100 dark:bg-red-950/60 border border-red-300 dark:border-red-800 rounded text-red-800 dark:text-red-300 text-xs font-semibold">
-                <AlertTriangle className="w-3.5 h-3.5 text-red-600 dark:text-red-400 shrink-0" />
-                <span>{summary.totalDeficitItems} Defisit Closing</span>
-              </div>
-            )}
           </div>
 
           {/* Action buttons */}
@@ -114,11 +106,11 @@ export const SummaryStickyBar: React.FC<SummaryStickyBarProps> = ({
 
             <button
               onClick={onResetNumbers}
-              className="flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-neutral-500 hover:text-red-700 dark:text-neutral-400 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-md transition-colors whitespace-nowrap"
+              className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/50 border border-red-200 dark:border-red-900/60 rounded-md transition-colors whitespace-nowrap"
               title="Kosongkan angka isian (bisa dibatalkan via Undo)"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden lg:inline">Kosongkan Angka</span>
+              <RotateCcw className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+              <span>Kosongkan Angka</span>
             </button>
           </div>
         </div>
@@ -148,19 +140,6 @@ export const SummaryStickyBar: React.FC<SummaryStickyBarProps> = ({
               <span>Perlu Prepare</span>
               <span className="font-mono text-[11px] px-1 bg-emerald-100 dark:bg-emerald-950/60 rounded">
                 {summary.itemsNeedingPrep}
-              </span>
-            </button>
-            <button
-              onClick={() => onFilterChange('deficitOnly')}
-              className={`px-3 py-1 rounded-md transition-colors whitespace-nowrap flex items-center gap-1.5 ${
-                activeFilter === 'deficitOnly'
-                  ? 'bg-white dark:bg-neutral-700 text-red-700 dark:text-red-400 shadow-xs font-semibold'
-                  : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
-              }`}
-            >
-              <span>Defisit Closing</span>
-              <span className="font-mono text-[11px] px-1 bg-red-100 dark:bg-red-950/60 rounded">
-                {summary.totalDeficitItems}
               </span>
             </button>
           </div>

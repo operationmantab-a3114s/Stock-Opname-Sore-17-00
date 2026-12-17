@@ -10,6 +10,7 @@ import {
   calculateItem,
   calculateSummaries,
   generateSeedData,
+  migrateDocUnitsAndItems,
   STORAGE_KEY,
   ARCHIVE_KEY,
   SETTINGS_KEY,
@@ -21,7 +22,6 @@ import { CategorySection } from './components/CategorySection';
 import { WhatsAppModal } from './components/WhatsAppModal';
 import { HistoryModal } from './components/HistoryModal';
 import { PrintSheet } from './components/PrintSheet';
-import { HelpModal } from './components/HelpModal';
 import { Toast, ToastData } from './components/Toast';
 
 export default function App() {
@@ -56,7 +56,7 @@ export default function App() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed && Array.isArray(parsed.categories)) {
-          return parsed;
+          return migrateDocUnitsAndItems(parsed);
         }
       }
     } catch {}
@@ -93,14 +93,13 @@ export default function App() {
 
   // 4. UI Filters & Search
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'prepOnly' | 'deficitOnly'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'prepOnly'>('all');
   const [toast, setToast] = useState<ToastData | null>(null);
 
   // 5. Modals State
   const [isWhatsAppOpen, setIsWhatsAppOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isPrintOpen, setIsPrintOpen] = useState(false);
-  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [isAddCatModalOpen, setIsAddCatModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState('');
 
@@ -127,7 +126,7 @@ export default function App() {
     const newCategory: Category = {
       id: uid(),
       name: newCatName.trim(),
-      defaultUnit: 'porsi',
+      defaultUnit: 'pack',
       items: [],
     };
     undoRef.current = JSON.parse(JSON.stringify(doc));
@@ -285,10 +284,6 @@ export default function App() {
             const res = calculateItem(it);
             return res.prep !== null && res.prep > 0;
           }
-          if (activeFilter === 'deficitOnly') {
-            const res = calculateItem(it);
-            return res.isDeficit;
-          }
 
           return true;
         });
@@ -319,7 +314,6 @@ export default function App() {
         onChangeDoc={handleDocChange}
         isDark={isDark}
         onToggleTheme={() => setIsDark(!isDark)}
-        onOpenHelp={() => setIsHelpOpen(true)}
       />
 
       {/* 2. Sticky Summary & Actions Bar */}
@@ -449,13 +443,6 @@ export default function App() {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setIsHelpOpen(true)}
-              className="hover:underline text-neutral-600 dark:text-neutral-300"
-            >
-              Panduan Rumus
-            </button>
-            <span>·</span>
-            <button
               onClick={() => setIsPrintOpen(true)}
               className="hover:underline text-neutral-600 dark:text-neutral-300"
             >
@@ -496,11 +483,6 @@ export default function App() {
         isOpen={isPrintOpen}
         onClose={() => setIsPrintOpen(false)}
         doc={doc}
-      />
-
-      <HelpModal
-        isOpen={isHelpOpen}
-        onClose={() => setIsHelpOpen(false)}
       />
 
       {/* 6. Toast Notification */}

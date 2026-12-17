@@ -36,7 +36,7 @@ export const CategorySection: React.FC<CategorySectionProps> = ({
     const newItem: InventoryItem = {
       id: uid(),
       name: '',
-      unit: category.defaultUnit || 'porsi',
+      unit: category.defaultUnit || (category.name.toLowerCase().includes('soto') ? 'paket' : 'pack'),
       stok: '',
       closing: '',
       h1: '',

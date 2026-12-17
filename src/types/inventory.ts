@@ -1,4 +1,4 @@
-export type UnitType = 'porsi' | 'tusuk' | 'biji' | 'potong' | 'kg' | 'gram' | 'bungkus' | 'mangkok' | 'pack' | 'ikat' | string;
+export type UnitType = 'pack' | 'paket' | 'porsi' | 'tusuk' | 'biji' | 'potong' | 'kg' | 'gram' | 'bungkus' | 'mangkok' | 'ikat' | string;
 
 export interface InventoryItem {
   id: string;

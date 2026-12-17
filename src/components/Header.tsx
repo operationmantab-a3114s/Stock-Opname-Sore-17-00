@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Store, User, Clock, Moon, Sun, ChefHat, HelpCircle } from 'lucide-react';
+import { Calendar, Store, User, Clock, Moon, Sun, ChefHat } from 'lucide-react';
 import { StockOpnameDoc } from '../types/inventory';
 
 interface HeaderProps {
@@ -7,7 +7,6 @@ interface HeaderProps {
   onChangeDoc: (updated: Partial<StockOpnameDoc>) => void;
   isDark: boolean;
   onToggleTheme: () => void;
-  onOpenHelp: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -15,7 +14,6 @@ export const Header: React.FC<HeaderProps> = ({
   onChangeDoc,
   isDark,
   onToggleTheme,
-  onOpenHelp,
 }) => {
   return (
     <header className="border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 transition-colors">
@@ -28,15 +26,6 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={onOpenHelp}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 rounded-md transition-colors"
-              title="Lihat rumus dan panduan"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>Panduan Rumus</span>
-            </button>
-
             <button
               onClick={onToggleTheme}
               aria-label={isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}

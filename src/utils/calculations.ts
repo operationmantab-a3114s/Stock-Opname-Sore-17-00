@@ -125,48 +125,149 @@ export function generateSeedData(): StockOpnameDoc {
       {
         id: uid(),
         name: 'Soto',
-        defaultUnit: 'porsi',
+        defaultUnit: 'paket',
         items: [
-          { id: uid(), name: 'Soto Ayam', unit: 'porsi', stok: 4, closing: 2, h1: 14 },
-          { id: uid(), name: 'Soto Sapi', unit: 'porsi', stok: 3, closing: 1, h1: 10 },
-          { id: uid(), name: 'Tengkleng', unit: 'porsi', stok: 3, closing: 3, h1: 5 },
+          { id: uid(), name: 'Soto Ayam', unit: 'paket', stok: 4, closing: 2, h1: 14 },
+          { id: uid(), name: 'Soto Sapi', unit: 'paket', stok: 3, closing: 1, h1: 10 },
+          { id: uid(), name: 'Tengkleng', unit: 'pack', stok: 3, closing: 3, h1: 5 },
         ],
       },
       {
         id: uid(),
         name: 'Sate & Pendamping',
-        defaultUnit: 'tusuk',
+        defaultUnit: 'pack',
         items: [
-          { id: uid(), name: 'Sate Paru', unit: 'tusuk', stok: 5, closing: 2, h1: 11 },
-          { id: uid(), name: 'Sate Cingur', unit: 'tusuk', stok: 3, closing: 2, h1: 6 },
-          { id: uid(), name: 'Sate Otak', unit: 'tusuk', stok: 3, closing: 1, h1: 4 },
-          { id: uid(), name: 'Sate Ati Ampela', unit: 'tusuk', stok: 5, closing: 2, h1: 4 },
-          { id: uid(), name: 'Sate Telur Puyuh', unit: 'tusuk', stok: 3, closing: 1, h1: 10 },
-          { id: uid(), name: 'Sate Ayam', unit: 'tusuk', stok: 3, closing: 1, h1: 6 },
-          { id: uid(), name: 'Perkedel Kentang', unit: 'biji', stok: 10, closing: 4, h1: 20 },
-          { id: uid(), name: 'Sosis Solo Basah/Goreng', unit: 'biji', stok: 10, closing: 5, h1: 33 },
-          { id: uid(), name: 'Sate Brutu', unit: 'tusuk', stok: 3, closing: 1, h1: 2 },
-          { id: uid(), name: 'Tahu Lapis Telur', unit: 'potong', stok: 3, closing: 1, h1: 3 },
-          { id: uid(), name: 'Sate Usus', unit: 'tusuk', stok: 5, closing: 1, h1: 5 },
-          { id: uid(), name: 'Sosis Basah', unit: 'biji', stok: 5, closing: 1, h1: 4 },
-          { id: uid(), name: 'Tahu Bakso', unit: 'biji', stok: 10, closing: 3, h1: 16 },
-          { id: uid(), name: 'Sate Kulit Krispi', unit: 'tusuk', stok: 5, closing: 3, h1: 15 },
+          { id: uid(), name: 'Sate Paru', unit: 'pack', stok: 5, closing: 2, h1: 11 },
+          { id: uid(), name: 'Sate Cingur', unit: 'pack', stok: 3, closing: 2, h1: 6 },
+          { id: uid(), name: 'Sate Otak', unit: 'pack', stok: 3, closing: 1, h1: 4 },
+          { id: uid(), name: 'Sate Ati Ampela', unit: 'pack', stok: 5, closing: 2, h1: 4 },
+          { id: uid(), name: 'Sate Telur Puyuh', unit: 'pack', stok: 3, closing: 1, h1: 10 },
+          { id: uid(), name: 'Sate Ayam', unit: 'pack', stok: 3, closing: 1, h1: 6 },
+          { id: uid(), name: 'Perkedel', unit: 'pack', stok: 10, closing: 4, h1: 20 },
+          { id: uid(), name: 'Sosis Solo Basah', unit: 'pack', stok: 10, closing: 5, h1: 33 },
+          { id: uid(), name: 'Sosis Solo Goreng', unit: 'pack', stok: 5, closing: 1, h1: 4 },
+          { id: uid(), name: 'Sate Brutu', unit: 'pack', stok: 3, closing: 1, h1: 2 },
+          { id: uid(), name: 'Tahu Lapis', unit: 'pack', stok: 3, closing: 1, h1: 3 },
+          { id: uid(), name: 'Sate Usus', unit: 'pack', stok: 5, closing: 1, h1: 5 },
+          { id: uid(), name: 'Tahu Bakso', unit: 'pack', stok: 10, closing: 3, h1: 16 },
+          { id: uid(), name: 'Sate Kulit Ayam', unit: 'pack', stok: 5, closing: 3, h1: 15 },
         ],
       },
       {
         id: uid(),
         name: 'Gorengan',
-        defaultUnit: 'biji',
+        defaultUnit: 'pack',
         items: [
-          { id: uid(), name: 'Tempe Mendoan', unit: 'biji', stok: 5, closing: 3, h1: 12 },
-          { id: uid(), name: 'Tempe Kering Orek', unit: 'porsi', stok: '', closing: '', h1: '' },
-          { id: uid(), name: 'Tahu Goreng Gurih', unit: 'biji', stok: '', closing: '', h1: '' },
-          { id: uid(), name: 'Tahu Isi Sayur', unit: 'biji', stok: 3, closing: 2, h1: 4 },
-          { id: uid(), name: 'Bakwan Jagung Sayur', unit: 'biji', stok: 5, closing: 1, h1: 4 },
-          { id: uid(), name: 'Tempe Segitiga', unit: 'biji', stok: '', closing: '', h1: '' },
+          { id: uid(), name: 'Tempe Mendoan', unit: 'pack', stok: 5, closing: 3, h1: 12 },
+          { id: uid(), name: 'Tempe Kering', unit: 'pack', stok: '', closing: '', h1: '' },
+          { id: uid(), name: 'Tahu Goreng', unit: 'pack', stok: '', closing: '', h1: '' },
+          { id: uid(), name: 'Tahu Isi', unit: 'pack', stok: 3, closing: 2, h1: 4 },
+          { id: uid(), name: 'Bakwan', unit: 'pack', stok: 5, closing: 1, h1: 4 },
+          { id: uid(), name: 'Tempe Segitiga', unit: 'pack', stok: '', closing: '', h1: '' },
         ],
       },
     ],
+  };
+}
+
+export function migrateDocUnitsAndItems(doc: StockOpnameDoc): StockOpnameDoc {
+  if (!doc || !Array.isArray(doc.categories)) return doc;
+
+  const updatedCategories = doc.categories.map((cat) => {
+    const isSoto = cat.name.toLowerCase().includes('soto');
+    const defaultUnit = isSoto ? 'paket' : 'pack';
+
+    const rawItems: InventoryItem[] = [];
+
+    cat.items.forEach((it) => {
+      let name = (it.name || '').trim();
+      const lower = name.toLowerCase();
+
+      // Clean item names per user's requests
+      if (lower.startsWith('tempe kering')) {
+        name = 'Tempe Kering';
+      } else if (lower.startsWith('bakwan')) {
+        name = 'Bakwan';
+      } else if (lower.startsWith('tahu isi')) {
+        name = 'Tahu Isi';
+      } else if (lower.startsWith('tahu goreng') || lower.startsWith('tau goreng')) {
+        name = 'Tahu Goreng';
+      } else if (lower.startsWith('perkedel')) {
+        name = 'Perkedel';
+      } else if (lower.startsWith('tahu lapis')) {
+        name = 'Tahu Lapis';
+      } else if (lower.includes('sate kulit')) {
+        name = 'Sate Kulit Ayam';
+      } else if (lower.includes('sosis solo basah/g') || lower === 'sosis solo basah/goreng') {
+        name = 'Sosis Solo Basah';
+      } else if (lower === 'sosis basah' || lower.includes('sosis solo basah') && !lower.includes('goreng')) {
+        name = 'Sosis Solo Basah';
+      } else if (lower.includes('sosis solo goreng') || lower.includes('sosis goreng')) {
+        name = 'Sosis Solo Goreng';
+      }
+
+      // Determine unit: soto ayam & soto sapi -> paket, all others -> pack
+      const isSotoPackage =
+        name.toLowerCase().includes('soto ayam') ||
+        name.toLowerCase().includes('soto sapi');
+      const unit = isSotoPackage ? 'paket' : 'pack';
+
+      rawItems.push({
+        ...it,
+        name,
+        unit,
+      });
+    });
+
+    // Deduplicate items by lowercased name within the category (fixes double Sosis Solo Goreng)
+    const seenNames = new Set<string>();
+    const deduplicatedItems: InventoryItem[] = [];
+
+    rawItems.forEach((it) => {
+      const key = it.name.toLowerCase().trim();
+      if (!seenNames.has(key)) {
+        seenNames.add(key);
+        deduplicatedItems.push(it);
+      }
+    });
+
+    // Ensure Sate category has both Sosis Solo Basah and Sosis Solo Goreng exactly once
+    if (cat.name.toLowerCase().includes('sate')) {
+      const hasBasah = deduplicatedItems.some((x) => x.name.toLowerCase() === 'sosis solo basah');
+      const hasGoreng = deduplicatedItems.some((x) => x.name.toLowerCase() === 'sosis solo goreng');
+
+      if (!hasBasah) {
+        deduplicatedItems.push({
+          id: uid(),
+          name: 'Sosis Solo Basah',
+          unit: 'pack',
+          stok: 10,
+          closing: 5,
+          h1: 33,
+        });
+      }
+      if (!hasGoreng) {
+        deduplicatedItems.push({
+          id: uid(),
+          name: 'Sosis Solo Goreng',
+          unit: 'pack',
+          stok: 5,
+          closing: 1,
+          h1: 4,
+        });
+      }
+    }
+
+    return {
+      ...cat,
+      defaultUnit,
+      items: deduplicatedItems,
+    };
+  });
+
+  return {
+    ...doc,
+    categories: updatedCategories,
   };
 }
 

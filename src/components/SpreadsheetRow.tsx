@@ -3,7 +3,7 @@ import { Trash2, AlertCircle, Check, ChevronDown } from 'lucide-react';
 import { InventoryItem, UnitType } from '../types/inventory';
 import { calculateItem, formatNum, parseNum } from '../utils/calculations';
 
-const COMMON_UNITS: UnitType[] = ['porsi', 'tusuk', 'biji', 'potong', 'kg', 'gram', 'bungkus', 'mangkok', 'pack'];
+const COMMON_UNITS: UnitType[] = ['pack', 'paket', 'porsi', 'tusuk', 'biji', 'potong', 'kg', 'gram', 'bungkus'];
 
 interface SpreadsheetRowProps {
   item: InventoryItem;
